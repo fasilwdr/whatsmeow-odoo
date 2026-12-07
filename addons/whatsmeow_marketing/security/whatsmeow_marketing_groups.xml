@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- A category of its own: marketing access is orthogonal to connector
+       access, and a campaign manager has no business reading a gateway's API
+       key. Odoo 16 has no res.groups.privilege (that arrived in 19), and the
+       user form only offers a single User/Administrator selection when a
+       category's groups form one implied chain — sharing the connector's
+       category would break that chain and show four bare checkboxes. -->
+  <record id="module_category_whatsmeow_marketing" model="ir.module.category">
+    <field name="name">WhatsApp Marketing</field>
+    <field name="description">Run WhatsApp campaigns to broadcast lists and contacts.</field>
+    <field name="sequence">61</field>
+  </record>
+
+  <record id="group_whatsmeow_marketing_user" model="res.groups">
+    <field name="name">User</field>
+    <field name="category_id" ref="module_category_whatsmeow_marketing"/>
+    <!-- Sending needs the connector's own rights: read a session, create a
+         message. Nothing here grants gateway configuration. -->
+    <field name="implied_ids" eval="[(4, ref('whatsmeow.group_whatsmeow_user'))]"/>
+    <field name="comment">Can run WhatsApp campaigns, and sees only their own campaigns and broadcast contacts.</field>
+  </record>
+
+  <record id="group_whatsmeow_marketing_manager" model="res.groups">
+    <field name="name">Administrator</field>
+    <field name="category_id" ref="module_category_whatsmeow_marketing"/>
+    <field name="implied_ids"
+           eval="[(4, ref('whatsmeow_marketing.group_whatsmeow_marketing_user'))]"/>
+    <field name="comment">Sees every campaign, broadcast list and contact, and maintains the dynamic lists.</field>
+  </record>
+
+  <record id="base.group_system" model="res.groups">
+    <field name="implied_ids"
+           eval="[(4, ref('whatsmeow_marketing.group_whatsmeow_marketing_manager'))]"/>
+  </record>
+
+</odoo>
